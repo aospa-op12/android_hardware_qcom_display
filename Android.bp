@@ -11,6 +11,7 @@ soong_config_module_type {
         "oplus_udfps",
         "legacy_cwb_config",
         "samsung_udfps",
+        "bitclk_rate_permissive",
         "default",
         "var3",
         "llvmcov",
@@ -163,6 +164,9 @@ qtidisplay_cc_defaults {
                 "-DOPLUS_FINGERPRINT_MASK",
             ],
             include_dirs: ["frameworks/native/services/surfaceflinger/CompositionEngine/include/compositionengine"],
+        },
+        bitclk_rate_permissive: {
+            cflags: ["-DBITCLK_RATE_PERMISSIVE"],
         },
         samsung_udfps: {
             cflags: [
