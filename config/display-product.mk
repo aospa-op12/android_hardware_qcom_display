@@ -201,6 +201,7 @@ SOONG_CONFIG_qtidisplay := drmpp headless llvmsa \
                            ubwcp_headers sixzone_version
 SOONG_CONFIG_qtidisplay += udfps samsung_udfps oplus_udfps
 SOONG_CONFIG_qtidisplay += pxlw_hw_iris7 pxlw_vendor_namespace
+SOONG_CONFIG_qtidisplay += legacy_cwb_config
 
 # Soong Values
 SOONG_CONFIG_qtidisplay_drmpp := true
@@ -221,6 +222,7 @@ SOONG_CONFIG_qtidisplay_udfps ?= false
 SOONG_CONFIG_qtidisplay_samsung_udfps ?= false
 SOONG_CONFIG_qtidisplay_oplus_udfps ?= false
 SOONG_CONFIG_qtidisplay_pxlw_hw_iris7 ?= false
+SOONG_CONFIG_qtidisplay_legacy_cwb_config ?= false
 ifeq ($(TARGET_USES_COMPOSER3),true)
     SOONG_CONFIG_qtidisplay_composer_version := v3
     $(warning "Using composer3")
