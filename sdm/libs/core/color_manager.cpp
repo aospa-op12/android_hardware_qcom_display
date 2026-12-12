@@ -665,11 +665,9 @@ DisplayError ColorManagerProxy::ApplySwAssets() {
 constexpr uint32_t kOplusNotifyFodChange = 771;
 
 DisplayError ColorManagerProxy::NotifyFodChange(bool active) {
-  static bool last_active = false;
-  if (!stc_intf_ || last_active == active) {
+  if (!stc_intf_ || last_fod_active_ == active) {
     return kErrorNone;
   }
-  last_active = active;
 
   uint64_t value = active;
   ScPayload payload;
@@ -678,6 +676,11 @@ DisplayError ColorManagerProxy::NotifyFodChange(bool active) {
   payload.payload = reinterpret_cast<uint64_t>(&value);
   int ret = stc_intf_->SetProperty(payload);
   DLOGI("fod active %d, ret = %d", active, ret);
+
+  // Keep the previous state after failure so a later commit retries it.
+  if (ret == 0) {
+    last_fod_active_ = active;
+  }
 
   return kErrorNone;
 }

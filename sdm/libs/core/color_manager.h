@@ -218,6 +218,7 @@ class ColorManagerProxy {
 #ifdef PXLW_IRIS
   void *iris_lib_handle_ = nullptr;
   int (*iris_commit_)(PPFeaturesConfig *, int32_t) = nullptr;
+  bool last_fod_active_ = false;
 #endif
 };
 

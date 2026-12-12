@@ -992,7 +992,6 @@ void DisplayBuiltIn::SetColorGCInFOD(bool active) {
   if (iris_gc_in_fod_ == active) {
     return;
   }
-  iris_gc_in_fod_ = active;
 
   if (!iris_hal_) {
     iris_hal_ = std::make_shared<pxlw::IrisHal>();
@@ -1004,6 +1003,9 @@ void DisplayBuiltIn::SetColorGCInFOD(bool active) {
 
   int ret = iris_hal_->irisConfigureSet(kIrisConfigType, {kIrisBypassGC, active ? 1 : 0});
   DLOGI("iris gc in fod %d, ret = %d", active, ret);
+  if (ret == 0) {
+    iris_gc_in_fod_ = active;
+  }
 }
 #endif
 
@@ -1013,10 +1015,7 @@ DisplayError DisplayBuiltIn::SetUpCommit(LayerStack *layer_stack) {
   PreCommit(layer_stack);
 
 #ifdef PXLW_IRIS
-  if (layer_stack->fod_status != last_fod_status_) {
-    last_fod_status_ = layer_stack->fod_status;
-    SetColorGCInFOD(last_fod_status_ > 0);
-  }
+  SetColorGCInFOD(layer_stack->fod_status > 0);
 #endif
 
   return DisplayBase::SetUpCommit(layer_stack);
@@ -1161,6 +1160,16 @@ DisplayError DisplayBuiltIn::SetDisplayState(DisplayState state, bool teardown,
     comp_manager_->SetDemuraStatusForDisplay(display_id_, false);
     SetDemuraIntfStatus(false);
   }
+
+#ifdef PXLW_IRIS
+  if (state == kStateOff) {
+    // Clear FOD overrides before powering down if a FOD transition was active.
+    SetColorGCInFOD(false);
+    if (color_mgr_) {
+      color_mgr_->NotifyFodChange(false);
+    }
+  }
+#endif
 
   error = DisplayBase::SetDisplayState(state, teardown, release_fence);
   if (error != kErrorNone) {
